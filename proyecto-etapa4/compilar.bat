@@ -24,6 +24,9 @@ if errorlevel 1 (
 )
 del fuentes.txt
 
+rem Archivos que no son codigo (iconos) se copian para que entren al jar
+if exist src\resources xcopy /e /i /q /y src\resources build\resources >nul
+
 jar cfm cemestre.jar MANIFEST.MF -C build .
 if errorlevel 1 (
     echo Error al generar el jar.
