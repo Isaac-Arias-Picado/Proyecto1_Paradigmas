@@ -294,10 +294,11 @@ public class VentanaPrincipal extends JFrame {
         ordenador.setCriterio(criterio);
         List<Combinacion> ordenadas = ordenador.ordenar(combinacionesCargadas);
 
-        modeloLista.clear();
-        for (int i = 0; i < ordenadas.size(); i++) {
-            modeloLista.addElement(ordenadas.get(i));
-        }
+        // Se arma un modelo nuevo y se asigna de una vez. Agregar uno por uno
+        // a la lista visible la obliga a recalcular todas las celdas cada vez.
+        modeloLista = new DefaultListModel<>();
+        modeloLista.addAll(ordenadas);
+        listaCombinaciones.setModel(modeloLista);
 
         if (!modeloLista.isEmpty()) {
             listaCombinaciones.setSelectedIndex(0);
