@@ -3,13 +3,13 @@ package cemestre.gui;
 import cemestre.carga.ExcepcionCarga;
 import cemestre.carga.FuenteCombinaciones;
 import cemestre.carga.Juego;
-import cemestre.modelo.BloqueHorario;
 import cemestre.modelo.Combinacion;
 import cemestre.orden.CriterioOrden;
 import cemestre.orden.OrdenHoraInicioPromedio;
 import cemestre.orden.OrdenMasCreditos;
 import cemestre.orden.OrdenMenosDias;
 import cemestre.orden.OrdenMenosHuecos;
+import cemestre.orden.OrdenValidasPrimero;
 import cemestre.orden.OrdenadorCombinaciones;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -34,7 +34,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
-import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -60,7 +59,7 @@ public class VentanaPrincipal extends JFrame {
     private DefaultListModel<Combinacion> modeloLista;
     private JList<Combinacion> listaCombinaciones;
     private JLabel etiquetaEstado;
-    private JTextArea areaDetalle;
+    private PanelHorario panelHorario;
     private Color azul = new Color(0,130, 242);
     private Color celeste = new Color(0,160, 242);
     private Color celeste2 = new Color(0,200, 242);
@@ -98,7 +97,7 @@ public class VentanaPrincipal extends JFrame {
         this.combinacionesCargadas = new ArrayList<>();
         this.ordenador = new OrdenadorCombinaciones(new OrdenMenosDias());
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(950, 600);
+        setSize(1150, 700);
         setIconImage(new ImageIcon(getClass().getResource("/resources/calendario.png")).getImage());
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
@@ -144,7 +143,8 @@ public class VentanaPrincipal extends JFrame {
             new OrdenMenosDias(),
             new OrdenMenosHuecos(),
             new OrdenHoraInicioPromedio(),
-            new OrdenMasCreditos()
+            new OrdenMasCreditos(),
+            new OrdenValidasPrimero()
         };
         comboCriterio = new JComboBox<>(criterios);
         comboCriterio.setBackground(celeste);
@@ -245,9 +245,8 @@ public class VentanaPrincipal extends JFrame {
         etiquetaEstado.setForeground(Color.WHITE);
         panelDerecho.add(etiquetaEstado, BorderLayout.NORTH);
 
-        areaDetalle = new JTextArea();
-        areaDetalle.setEditable(false);
-        panelDerecho.add(new JScrollPane(areaDetalle), BorderLayout.CENTER);
+        panelHorario = new PanelHorario();
+        panelDerecho.add(panelHorario, BorderLayout.CENTER);
 
         JSplitPane division = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, scrollLista, panelDerecho);
 
@@ -297,16 +296,17 @@ public class VentanaPrincipal extends JFrame {
         ordenador.setCriterio(criterio);
         List<Combinacion> ordenadas = ordenador.ordenar(combinacionesCargadas);
 
-        modeloLista.clear();
-        for (int i = 0; i < ordenadas.size(); i++) {
-            modeloLista.addElement(ordenadas.get(i));
-        }
+        // Se arma un modelo nuevo y se asigna de una vez. Agregar uno por uno
+        // a la lista visible la obliga a recalcular todas las celdas cada vez.
+        modeloLista = new DefaultListModel<>();
+        modeloLista.addAll(ordenadas);
+        listaCombinaciones.setModel(modeloLista);
 
         if (!modeloLista.isEmpty()) {
             listaCombinaciones.setSelectedIndex(0);
         } else {
             etiquetaEstado.setText("Sin combinaciones disponibles");
-            areaDetalle.setText("");
+            panelHorario.mostrar(null);
         }
     }
 
@@ -322,18 +322,8 @@ public class VentanaPrincipal extends JFrame {
         } else {
             estado = "RECHAZADA";
         }
-        etiquetaEstado.setText(estado + " - " + combinacion.getDescripcionEstado());
-
-        String texto = "Combinación #" + combinacion.getId() + "\n";
-        texto += "Créditos totales: " + combinacion.getCreditos() + "\n\n";
-        texto += "Bloques de horario:\n";
-
-        List<BloqueHorario> bloques = combinacion.getBloques();
-        for (int i = 0; i < bloques.size(); i++) {
-            BloqueHorario bloque = bloques.get(i);
-            texto += "  " + bloque.getDia() + "  " + bloque.getInicio() + " - " + bloque.getFin() + "\n";
-        }
-
-        areaDetalle.setText(texto);
+        etiquetaEstado.setText("Horario #" + combinacion.getId() + " (" + combinacion.getCreditos()
+                + " créditos) - " + estado + " - " + combinacion.getDescripcionEstado());
+        panelHorario.mostrar(combinacion);
     }
 }
