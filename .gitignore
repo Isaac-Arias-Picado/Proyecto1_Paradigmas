@@ -64,3 +64,6 @@ compiled/
 **/compiled/
 *.zo
 *.dep
+
+# Contexto local
+configuracion/
