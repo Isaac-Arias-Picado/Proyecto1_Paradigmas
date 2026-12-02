@@ -9,6 +9,7 @@ import cemestre.orden.OrdenHoraInicioPromedio;
 import cemestre.orden.OrdenMasCreditos;
 import cemestre.orden.OrdenMenosDias;
 import cemestre.orden.OrdenMenosHuecos;
+import cemestre.orden.OrdenValidasPrimero;
 import cemestre.orden.OrdenadorCombinaciones;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -142,7 +143,8 @@ public class VentanaPrincipal extends JFrame {
             new OrdenMenosDias(),
             new OrdenMenosHuecos(),
             new OrdenHoraInicioPromedio(),
-            new OrdenMasCreditos()
+            new OrdenMasCreditos(),
+            new OrdenValidasPrimero()
         };
         comboCriterio = new JComboBox<>(criterios);
         comboCriterio.setBackground(celeste);
